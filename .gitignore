@@ -1,0 +1,35 @@
+# Python bytecode and build output
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+
+# Test, type-check and lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Local secrets for the Compose stack. Commit placeholder values in .env.example instead.
+.env
+.env.*
+!.env.example
+
+# Local working folders for parallel branches and notes
+.worktrees/
+.scratch/
+
+# Editor and operating system files
+.idea/
+.vscode/
+*.swp
+.DS_Store
