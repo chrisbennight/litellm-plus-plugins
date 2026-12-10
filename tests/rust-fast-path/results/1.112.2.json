@@ -1,7 +1,7 @@
 {
   "litellm_image": "ghcr.io/berriai/litellm@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f",
   "litellm_version": "1.112.2",
-  "run_on": "2026-12-09",
+  "run_on": "2026-12-10",
   "cfg_none.yaml": {
     "requests": {
       "/v1/messages master key, allowed model": {
@@ -13,6 +13,10 @@
         "gateway": "rust"
       },
       "/v1/messages good token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=credential"
+      },
+      "/v1/messages good token, blocked model": {
         "status": 401,
         "gateway": "python; reason=credential"
       },
@@ -29,6 +33,10 @@
         "gateway": "python; reason=route"
       },
       "/v1/chat/completions good token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=route"
+      },
+      "/v1/chat/completions good token, blocked model": {
         "status": 401,
         "gateway": "python; reason=route"
       },
@@ -60,6 +68,10 @@
         "status": 200,
         "gateway": "python; reason=settings"
       },
+      "/v1/messages good token, blocked model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
       "/v1/messages bad token, allowed model": {
         "status": 401,
         "gateway": "python; reason=settings"
@@ -76,6 +88,10 @@
         "status": 200,
         "gateway": "python; reason=settings"
       },
+      "/v1/chat/completions good token, blocked model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
       "/v1/chat/completions bad token, allowed model": {
         "status": 401,
         "gateway": "python; reason=settings"
@@ -86,11 +102,11 @@
       }
     },
     "upstream": {
-      "requests": 2
+      "requests": 4
     },
     "hook_calls": {
-      "custom_auth /v1/chat/completions": 4,
-      "custom_auth /v1/messages": 5
+      "custom_auth /v1/chat/completions": 5,
+      "custom_auth /v1/messages": 6
     }
   },
   "cfg_callback.yaml": {
@@ -107,6 +123,10 @@
         "status": 401,
         "gateway": "python; reason=settings"
       },
+      "/v1/messages good token, blocked model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
       "/v1/messages bad token, allowed model": {
         "status": 401,
         "gateway": "python; reason=settings"
@@ -120,6 +140,10 @@
         "gateway": "python; reason=settings"
       },
       "/v1/chat/completions good token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions good token, blocked model": {
         "status": 401,
         "gateway": "python; reason=settings"
       },
@@ -154,6 +178,10 @@
         "status": 200,
         "gateway": "python; reason=settings"
       },
+      "/v1/messages good token, blocked model": {
+        "status": 403,
+        "gateway": "python; reason=settings"
+      },
       "/v1/messages bad token, allowed model": {
         "status": 401,
         "gateway": "python; reason=settings"
@@ -170,6 +198,10 @@
         "status": 200,
         "gateway": "python; reason=settings"
       },
+      "/v1/chat/completions good token, blocked model": {
+        "status": 403,
+        "gateway": "python; reason=settings"
+      },
       "/v1/chat/completions bad token, allowed model": {
         "status": 401,
         "gateway": "python; reason=settings"
@@ -183,8 +215,9 @@
       "requests": 2
     },
     "hook_calls": {
-      "custom_auth /v1/chat/completions": 4,
-      "custom_auth /v1/messages": 5,
+      "custom_auth /v1/chat/completions": 5,
+      "custom_auth /v1/messages": 6,
+      "pre_call_hook blocked-model": 2,
       "pre_call_hook claude-sonnet": 2
     }
   }

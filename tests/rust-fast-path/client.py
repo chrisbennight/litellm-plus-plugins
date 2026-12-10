@@ -26,6 +26,8 @@ for path in ("/v1/messages", "/v1/chat/completions"):
     results[f"{path} master key, allowed model"] = call(path, MASTER, "claude-sonnet")
     results[f"{path} master key, blocked model"] = call(path, MASTER, "blocked-model")
     results[f"{path} good token, allowed model"] = call(path, "good-token", "claude-sonnet")
+    # A signed-in caller asking for the blocked model: the case where both plug-ins must act.
+    results[f"{path} good token, blocked model"] = call(path, "good-token", "blocked-model")
     results[f"{path} bad token, allowed model"] = call(path, "bad-token", "claude-sonnet")
 results["/v1/messages bad token in x-api-key"] = call("/v1/messages", "bad-token", "claude-sonnet", header="x-api-key")
 print(json.dumps(results))

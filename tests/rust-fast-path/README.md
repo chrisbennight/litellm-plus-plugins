@@ -34,10 +34,13 @@ hand at the top.
 
 | Configuration | `/v1/messages` answered by | Hooks ran | Outcome |
 |---|---|---|---|
-| No plug-ins | `rust` for the master key | none | Both models answered 200 |
-| `custom_auth` only | `python; reason=settings` | sign-in on every request | `good-token` 200; master key and other tokens 401 |
-| Callback only | `python; reason=settings` | pre-call hook on every model call | `blocked-model` refused with 403 |
-| Both | `python; reason=settings` | both | Same as above |
+| No plug-ins | `rust` for the master key | none | Both models answered 200 to the master key; other tokens 401 |
+| `custom_auth` only | `python; reason=settings` | sign-in on every request | `good-token` 200 for both models (no policy hook); master key and other tokens 401 |
+| Callback only | `python; reason=settings` | pre-call hook on every model call | Master key: allowed model 200, `blocked-model` 403; other tokens 401 |
+| Both | `python; reason=settings` | sign-in and pre-call hook | `good-token`: allowed model 200, `blocked-model` 403; master key and other tokens 401 |
+
+The same holds for `/v1/chat/completions`, which Rust never serves (`python; reason=route` without
+plug-ins).
 
 **The Rust gateway does not skip the plug-ins.** When `custom_auth` or a custom callback is
 configured, LiteLLM sends every request to Python. `custom_auth` also receives the master key and

@@ -39,8 +39,9 @@ run_config() {
   docker cp "$HERE/plugins" "${PREFIX}-litellm:/app/plugins" >/dev/null
   docker start "${PREFIX}-litellm" >/dev/null
 
-  local ready=0
-  for _ in $(seq 1 90); do
+  # The limit is measured in elapsed time, so slow readiness replies cannot stretch it.
+  local ready=0 deadline=$((SECONDS + 180))
+  while [ "$SECONDS" -lt "$deadline" ]; do
     if docker exec "${PREFIX}-mock" python -c \
       "import urllib.request; urllib.request.urlopen('http://litellm:4000/health/readiness', timeout=2)" >/dev/null 2>&1; then
       ready=1
