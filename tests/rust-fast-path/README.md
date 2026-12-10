@@ -26,7 +26,7 @@ The configurations:
 - `cfg_callback.yaml`: a callback whose pre-call hook refuses the model `blocked-model` with 403.
 - `cfg_both.yaml`: both, as the planned plug-ins use.
 
-## Results on LiteLLM 1.112.2 (2026-12-09)
+## Results on LiteLLM 1.112.2 (2026-12-10)
 
 Image `ghcr.io/berriai/litellm@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f`.
 `results/1.112.2.json` holds one run's output, with the image digest, version and date added by
