@@ -42,7 +42,8 @@ hand at the top.
 The same holds for `/v1/chat/completions`, which Rust never serves (`python; reason=route` without
 plug-ins).
 
-**The Rust gateway does not skip the plug-ins.** When `custom_auth` or a custom callback is
-configured, LiteLLM sends every request to Python. `custom_auth` also receives the master key and
-`sk-` keys, so a sign-in plug-in that refuses unknown tokens locks out the master key unless it
-passes such keys through.
+**The Rust gateway did not skip the plug-ins.** For the requests tested (`/v1/messages` and
+`/v1/chat/completions` with the master key and the test tokens), configuring `custom_auth` or a
+custom callback sent every request to Python. `custom_auth` also received the master key, so a
+sign-in plug-in that refuses unknown tokens locks out the master key unless it passes it through.
+Virtual `sk-` keys and other routes were not tested here.
