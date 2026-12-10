@@ -1,0 +1,224 @@
+{
+  "litellm_image": "ghcr.io/berriai/litellm@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f",
+  "litellm_version": "1.112.2",
+  "run_on": "2026-12-10",
+  "cfg_none.yaml": {
+    "requests": {
+      "/v1/messages master key, allowed model": {
+        "status": 200,
+        "gateway": "rust"
+      },
+      "/v1/messages master key, blocked model": {
+        "status": 200,
+        "gateway": "rust"
+      },
+      "/v1/messages good token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=credential"
+      },
+      "/v1/messages good token, blocked model": {
+        "status": 401,
+        "gateway": "python; reason=credential"
+      },
+      "/v1/messages bad token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=credential"
+      },
+      "/v1/chat/completions master key, allowed model": {
+        "status": 200,
+        "gateway": "python; reason=route"
+      },
+      "/v1/chat/completions master key, blocked model": {
+        "status": 200,
+        "gateway": "python; reason=route"
+      },
+      "/v1/chat/completions good token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=route"
+      },
+      "/v1/chat/completions good token, blocked model": {
+        "status": 401,
+        "gateway": "python; reason=route"
+      },
+      "/v1/chat/completions bad token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=route"
+      },
+      "/v1/messages bad token in x-api-key": {
+        "status": 401,
+        "gateway": "python; reason=credential"
+      }
+    },
+    "upstream": {
+      "requests": 4
+    },
+    "hook_calls": {}
+  },
+  "cfg_auth.yaml": {
+    "requests": {
+      "/v1/messages master key, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages master key, blocked model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages good token, allowed model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages good token, blocked model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages bad token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions master key, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions master key, blocked model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions good token, allowed model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions good token, blocked model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions bad token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages bad token in x-api-key": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      }
+    },
+    "upstream": {
+      "requests": 4
+    },
+    "hook_calls": {
+      "custom_auth /v1/chat/completions": 5,
+      "custom_auth /v1/messages": 6
+    }
+  },
+  "cfg_callback.yaml": {
+    "requests": {
+      "/v1/messages master key, allowed model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages master key, blocked model": {
+        "status": 403,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages good token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages good token, blocked model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages bad token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions master key, allowed model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions master key, blocked model": {
+        "status": 403,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions good token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions good token, blocked model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions bad token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages bad token in x-api-key": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      }
+    },
+    "upstream": {
+      "requests": 2
+    },
+    "hook_calls": {
+      "pre_call_hook blocked-model": 2,
+      "pre_call_hook claude-sonnet": 2
+    }
+  },
+  "cfg_both.yaml": {
+    "requests": {
+      "/v1/messages master key, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages master key, blocked model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages good token, allowed model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages good token, blocked model": {
+        "status": 403,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages bad token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions master key, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions master key, blocked model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions good token, allowed model": {
+        "status": 200,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions good token, blocked model": {
+        "status": 403,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/chat/completions bad token, allowed model": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      },
+      "/v1/messages bad token in x-api-key": {
+        "status": 401,
+        "gateway": "python; reason=settings"
+      }
+    },
+    "upstream": {
+      "requests": 2
+    },
+    "hook_calls": {
+      "custom_auth /v1/chat/completions": 5,
+      "custom_auth /v1/messages": 6,
+      "pre_call_hook blocked-model": 2,
+      "pre_call_hook claude-sonnet": 2
+    }
+  }
+}
