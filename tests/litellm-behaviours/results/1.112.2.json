@@ -1,0 +1,328 @@
+{
+  "litellm_image": "ghcr.io/berriai/litellm@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f",
+  "litellm_version": "1.112.2",
+  "run_on": "2026-12-09",
+  "q1": [
+    {
+      "key": "plain key, no route setting",
+      "infer_without_extra_checks": 401,
+      "infer_with_extra_checks": 401,
+      "chat_completions": 403,
+      "detail": "{'error': {'message': 'Authentication Error, Only proxy admin can be used to generate, delete, update info for new keys/users/teams. Route=/v2/models/kserve-ok/"
+    },
+    {
+      "key": "allowed_passthrough_routes ['/v2/'] in key metadata",
+      "infer_without_extra_checks": 401,
+      "infer_with_extra_checks": 401,
+      "chat_completions": 403,
+      "detail": "{'error': {'message': 'Authentication Error, Only proxy admin can be used to generate, delete, update info for new keys/users/teams. Route=/v2/models/kserve-ok/"
+    },
+    {
+      "key": "allowed_routes ['/v2/']",
+      "infer_without_extra_checks": 403,
+      "infer_with_extra_checks": 403,
+      "chat_completions": 403,
+      "detail": "{'detail': \"Virtual key is not allowed to call this route. Only allowed to call routes: ['/v2/']. Tried to call route: /v2/models/kserve-ok/infer\"}"
+    },
+    {
+      "key": "allowed_routes ['/v2/*']",
+      "infer_without_extra_checks": 200,
+      "infer_with_extra_checks": 200,
+      "chat_completions": 403,
+      "detail": null
+    },
+    {
+      "key": "allowed_routes ['llm_api_routes', '/v2/*']",
+      "infer_without_extra_checks": 200,
+      "infer_with_extra_checks": 200,
+      "chat_completions": 200,
+      "detail": null
+    },
+    {
+      "key": "allowed_routes ['llm_api_routes', '/v2/*'], no access to kserve-ok",
+      "infer_without_extra_checks": 200,
+      "infer_with_extra_checks": 403,
+      "chat_completions": 200,
+      "detail": "{'refused': 'model_access', 'error_type': 'ModelAccessDeniedProxyException', 'error': \"The requested model 'kserve-ok' is not available for this API key, or the"
+    },
+    {
+      "key": "allowed_routes ['llm_api_routes', '/v2/*'], over budget",
+      "infer_without_extra_checks": 200,
+      "infer_with_extra_checks": 400,
+      "chat_completions": 422,
+      "detail": "{'refused': 'budget'}"
+    }
+  ],
+  "q2": [
+    {
+      "group": "kserve-503",
+      "first_request_status": 200,
+      "first_request_upstreams": [
+        "bad503",
+        "bad503",
+        "bad503",
+        "good"
+      ],
+      "first_request_error": null,
+      "first_request_failed_attempts": [
+        {
+          "model": "m",
+          "server_id": "kserve-503-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-503-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-503-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        }
+      ],
+      "next_4_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "next_4_hits_on_failing_server": 12,
+      "next_4_hits_on_good_server": 4
+    },
+    {
+      "group": "kserve-400",
+      "first_request_status": 200,
+      "first_request_upstreams": [
+        "bad400",
+        "bad400",
+        "bad400",
+        "good"
+      ],
+      "first_request_error": null,
+      "first_request_failed_attempts": [
+        {
+          "model": "m",
+          "server_id": "kserve-400-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 400
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-400-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 400
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-400-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 400
+        }
+      ],
+      "next_4_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "next_4_hits_on_failing_server": 12,
+      "next_4_hits_on_good_server": 4
+    },
+    {
+      "group": "kserve-404",
+      "first_request_status": 200,
+      "first_request_upstreams": [
+        "bad404",
+        "bad404",
+        "bad404",
+        "good"
+      ],
+      "first_request_error": null,
+      "first_request_failed_attempts": [
+        {
+          "model": "m",
+          "server_id": "kserve-404-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 404
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-404-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 404
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-404-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 404
+        }
+      ],
+      "next_4_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "next_4_hits_on_failing_server": 12,
+      "next_4_hits_on_good_server": 4
+    },
+    {
+      "group": "kserve-all-503 (fallback: kserve-fallback)",
+      "status": 200,
+      "upstreams": [
+        "bad503",
+        "bad503",
+        "bad503",
+        "good"
+      ],
+      "failed_attempts": [
+        {
+          "model": "m",
+          "server_id": "60202e1d0a775b96fb8c5858665f7e9a5f1268ff087630cfdb6d08af62e7ea39",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        },
+        {
+          "model": "m",
+          "server_id": "60202e1d0a775b96fb8c5858665f7e9a5f1268ff087630cfdb6d08af62e7ea39",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        },
+        {
+          "model": "m",
+          "server_id": "60202e1d0a775b96fb8c5858665f7e9a5f1268ff087630cfdb6d08af62e7ea39",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        }
+      ],
+      "error": null
+    }
+  ],
+  "q3": {
+    "without_provider_config": {
+      "status": 200,
+      "markers_seen_upstream": [
+        null
+      ]
+    },
+    "with_provider_config": {
+      "status": 200,
+      "markers_seen_upstream": [
+        "from-plugin"
+      ]
+    }
+  },
+  "q4": {
+    "chat-a denied, fallback chat-b allowed": {
+      "status": 200,
+      "served_model": "gpt-mock",
+      "filter_calls": [
+        {
+          "model": "chat-a",
+          "servers_in": 1,
+          "servers_out": 0
+        },
+        {
+          "model": "chat-a",
+          "servers_in": 1,
+          "servers_out": 0
+        },
+        {
+          "model": "chat-a",
+          "servers_in": 1,
+          "servers_out": 0
+        },
+        {
+          "model": "chat-b",
+          "servers_in": 1,
+          "servers_out": 1
+        }
+      ]
+    },
+    "chat-c and fallback chat-d both denied": {
+      "status": 429,
+      "error": "{'error': {'message': 'No deployments available for selected model, Try again in 60 seconds. Passed model=chat-c. pre-call-checks=False, cooldown_list=[]', 'type': 'rate_limit_error', 'param': None, 'code': '429'}}",
+      "filter_calls": [
+        {
+          "model": "chat-c",
+          "servers_in": 1,
+          "servers_out": 0
+        },
+        {
+          "model": "chat-c",
+          "servers_in": 1,
+          "servers_out": 0
+        },
+        {
+          "model": "chat-c",
+          "servers_in": 1,
+          "servers_out": 0
+        },
+        {
+          "model": "chat-d",
+          "servers_in": 1,
+          "servers_out": 0
+        },
+        {
+          "model": "chat-d",
+          "servers_in": 1,
+          "servers_out": 0
+        },
+        {
+          "model": "chat-d",
+          "servers_in": 1,
+          "servers_out": 0
+        }
+      ]
+    },
+    "chat-e denied 3 times, then allowed again": {
+      "denied_statuses": [
+        429,
+        429,
+        429
+      ],
+      "status_right_after_allowing": 200,
+      "error_after": null
+    },
+    "chat-e denied, requested by its server ID": {
+      "status": 200,
+      "filter_calls": [],
+      "upstream_hits": 1,
+      "note": "200 with no filter call and an upstream hit means naming the server by ID skips the policy filter"
+    },
+    "KServe pass-through to a denied group": {
+      "status": 502,
+      "error": {
+        "error_type": "BadRequestError",
+        "status_code_attribute": 400,
+        "error_response_status": 400,
+        "message": "litellm.BadRequestError: LLM Provider NOT provided. Pass in the LLM provider you are trying to call. You passed model=kserve-ok\n Pass model as E.g. For 'Huggingface' inference endpoints pass in `completion(model='huggingface/starcoder',..)` Learn more: https://docs.litellm.ai/docs/providers\n\nLiteLLM"
+      },
+      "filter_calls": [
+        {
+          "model": "kserve-ok",
+          "servers_in": 1,
+          "servers_out": 0
+        }
+      ],
+      "upstream_hits": 0
+    }
+  }
+}
