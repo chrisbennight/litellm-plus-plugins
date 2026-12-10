@@ -1,0 +1,10 @@
+# A custom callback only.
+model_list:
+  - model_name: claude-sonnet
+    litellm_params: {model: anthropic/claude-sonnet-4-5, api_base: "http://mock:8080", api_key: fake-upstream-key}
+  - model_name: blocked-model
+    litellm_params: {model: anthropic/claude-sonnet-4-5, api_base: "http://mock:8080", api_key: fake-upstream-key}
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+litellm_settings:
+  callbacks: probe_plugins.probe_policy
