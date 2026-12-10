@@ -62,7 +62,8 @@ class ProbePlugin(CustomLogger):
                         llm_router=proxy_server.llm_router,
                     )
                 except Exception as error:  # noqa: BLE001 # any refusal is reported to the test
-                    return JSONResponse({"refused": "model_access", "error": str(error)[:200]}, status_code=403)
+                    # The error type tells a real refusal apart from a broken call after an upgrade.
+                    return JSONResponse({"refused": "model_access", "error_type": type(error).__name__, "error": str(error)[:200]}, status_code=403)
                 if user.max_budget is not None and (user.spend or 0) >= user.max_budget:
                     return JSONResponse({"refused": "budget"}, status_code=400)
             extra: dict[str, object] = {}

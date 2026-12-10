@@ -203,10 +203,13 @@ The routes are added by a `CustomLogger.async_setup_proxy()`:
 - **Upstream errors (tested on 1.112.2):** retries and fallback groups work, and `provider_config`
   reaches the request. But every failed KServe attempt reaches LiteLLM as `httpx.HTTPStatusError`
   with no `status_code` (recorded for each attempt), so:
+  In the sample tested (servers answering 503, 400 and 404, then four more requests within the
+  60-second cooldown window):
   - 400 and 404 are retried just like 503;
   - with `order` set, the request retries the same failing server (3 attempts with
     `num_retries: 2`) before trying another one;
-  - the failing server is never put into cooldown, so every later request repeats those attempts.
+  - the failing server was not put into cooldown, so each of the four later requests repeated
+    those attempts.
   Plugin C must turn upstream errors into LiteLLM errors with a status code **inside the attempt**,
   before the router decides whether to retry or cool the server down; converting them after the
   router call only changes what the caller sees. Which hook does this is to be decided in Plugin C's

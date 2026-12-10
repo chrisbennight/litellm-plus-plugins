@@ -15,7 +15,8 @@ MASTER_KEY="sk-behaviour-test-master"
 DB_PASSWORD="behaviour-test-only"
 
 cleanup() {
-  docker rm -f "${PREFIX}-litellm" "${PREFIX}-mock" "${PREFIX}-pg" >/dev/null 2>&1 || true
+  # -v also removes the containers' anonymous volumes, such as Postgres's data.
+  docker rm -f -v "${PREFIX}-litellm" "${PREFIX}-mock" "${PREFIX}-pg" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -33,7 +34,8 @@ docker cp "$HERE/." "${PREFIX}-mock:/w" >/dev/null
 docker start "${PREFIX}-mock" >/dev/null
 
 for attempt in $(seq 1 60); do
-  docker exec "${PREFIX}-pg" pg_isready -U litellm >/dev/null 2>&1 && break
+  # Check over TCP, as LiteLLM connects: during first start Postgres briefly listens on its socket only.
+  docker exec "${PREFIX}-pg" pg_isready -h 127.0.0.1 -U litellm >/dev/null 2>&1 && break
   if [ "$attempt" -eq 60 ]; then echo "Postgres did not become ready within 60 seconds" >&2; exit 1; fi
   sleep 1
 done

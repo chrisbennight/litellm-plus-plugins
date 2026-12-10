@@ -43,7 +43,7 @@
       "infer_without_extra_checks": 200,
       "infer_with_extra_checks": 403,
       "chat_completions": 200,
-      "detail": "{'refused': 'model_access', 'error': \"The requested model 'kserve-ok' is not available for this API key, or the model name is invalid. Check the models availabl"
+      "detail": "{'refused': 'model_access', 'error_type': 'ModelAccessDeniedProxyException', 'error': \"The requested model 'kserve-ok' is not available for this API key, or the"
     },
     {
       "key": "allowed_routes ['llm_api_routes', '/v2/*'], over budget",
