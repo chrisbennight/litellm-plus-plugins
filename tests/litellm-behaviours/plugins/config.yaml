@@ -1,0 +1,62 @@
+# LiteLLM configuration for the behaviour tests. Every upstream is the fake server in
+# mock_upstream.py, reached through a network alias that decides how it answers.
+model_list:
+  # Chat models for the policy-filter tests (Q4).
+  - model_name: chat-a
+    litellm_params: {model: openai/gpt-mock, api_base: "http://mock-openai:8080/v1", api_key: fake}
+  - model_name: chat-b
+    litellm_params: {model: openai/gpt-mock, api_base: "http://mock-openai:8080/v1", api_key: fake}
+  - model_name: chat-c
+    litellm_params: {model: openai/gpt-mock, api_base: "http://mock-openai:8080/v1", api_key: fake}
+  - model_name: chat-d
+    litellm_params: {model: openai/gpt-mock, api_base: "http://mock-openai:8080/v1", api_key: fake}
+  - model_name: chat-e
+    litellm_params: {model: openai/gpt-mock, api_base: "http://mock-openai:8080/v1", api_key: fake}
+    model_info: {id: chat-e-server-id}
+
+  # KServe groups for the retry tests (Q2): a failing server tried first, then a healthy one.
+  - model_name: kserve-503
+    litellm_params: {model: hosted_vllm/m, api_base: "http://bad503:8080", order: 1}
+    model_info: {id: kserve-503-bad}
+  - model_name: kserve-503
+    litellm_params: {model: hosted_vllm/m, api_base: "http://good:8080", order: 2}
+    model_info: {id: kserve-503-good}
+  - model_name: kserve-400
+    litellm_params: {model: hosted_vllm/m, api_base: "http://bad400:8080", order: 1}
+    model_info: {id: kserve-400-bad}
+  - model_name: kserve-400
+    litellm_params: {model: hosted_vllm/m, api_base: "http://good:8080", order: 2}
+    model_info: {id: kserve-400-good}
+  - model_name: kserve-404
+    litellm_params: {model: hosted_vllm/m, api_base: "http://bad404:8080", order: 1}
+    model_info: {id: kserve-404-bad}
+  - model_name: kserve-404
+    litellm_params: {model: hosted_vllm/m, api_base: "http://good:8080", order: 2}
+    model_info: {id: kserve-404-good}
+  # A group whose only server fails, with a fallback group (Q2).
+  - model_name: kserve-all-503
+    litellm_params: {model: hosted_vllm/m, api_base: "http://bad503:8080"}
+  - model_name: kserve-fallback
+    litellm_params: {model: hosted_vllm/m, api_base: "http://good:8080"}
+
+  # A healthy KServe group for the route and provider_config tests (Q1, Q3) and the filter (Q4).
+  - model_name: kserve-ok
+    litellm_params: {model: hosted_vllm/m, api_base: "http://good:8080"}
+
+router_settings:
+  num_retries: 2
+  retry_after: 0
+  allowed_fails: 1
+  cooldown_time: 60
+  fallbacks:
+    - {chat-a: [chat-b]}
+    - {chat-c: [chat-d]}
+    - {kserve-all-503: [kserve-fallback]}
+
+litellm_settings:
+  callbacks: probe_plugin.probe
+  set_verbose: false
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL

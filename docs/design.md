@@ -34,8 +34,13 @@ promise to keep stable. Each one needs its own test so an upgrade that breaks it
    fall back to another model.
 5. `async_filter_deployments` runs once for each model group the router tries, so it also runs
    for fallback groups.
-6. Routes a plugin adds through `CustomLogger.async_setup_proxy()` sit behind key auth, with these gaps:
-   - non-admin keys need `allowed_passthrough_routes` in their metadata;
+6. Routes a plugin adds through `CustomLogger.async_setup_proxy()` sit behind key auth, with these
+   gaps (tested on 1.112.2, see `tests/litellm-behaviours/`):
+   - LiteLLM treats them as admin-only. A non-admin key reaches them only through its own
+     `allowed_routes`, with a trailing `*` for a prefix (`/v2/*`). `allowed_routes` is an allow
+     list, so it must also name `llm_api_routes` or the key loses chat and embeddings.
+     `allowed_passthrough_routes` does not help: it applies only to `pass_through_endpoints` set
+     in the configuration;
    - model access and budgets are not checked, because the model is not in the request body.
 7. Authentication on pass-through routes is now free.
    - The code comment says it "used to be enterprise-only".
@@ -78,6 +83,9 @@ promise to keep stable. Each one needs its own test so an upgrade that breaks it
 - `custom_auth_run_common_checks: true`
 - `enable_post_custom_auth_checks: true`
 
+**Route access:** the returned `UserAPIKeyAuth` sets `allowed_routes: ["llm_api_routes", "/v2/*"]`,
+so token callers can reach Plugin C's routes and still call chat and embeddings.
+
 **What then works without extra code:**
 - model access (key, team and access group);
 - spend logs that include the user and team IDs;
@@ -114,6 +122,16 @@ design). It uses only LiteLLM's public API, but it is a separate service with it
 - Returns only the allowed ones.
 - This means a denied model cannot be reached through a fallback, and an allowed model cannot fall
   back to a denied one.
+
+**Tested on 1.112.2:**
+- The filter runs on every retry and on the fallback group. Returning `[]` moves the request on to
+  the fallback group.
+- When every group is refused, the caller gets **429 "No deployments available… try again in 60
+  seconds"**, and a refused KServe call gets **400 "LLM Provider NOT provided"**. Both are
+  misleading, so the plugin turns them into a 403 for requests it refused.
+- A refusal does not put the server into cooldown: the same model works as soon as policy allows it.
+- **A request that names a server by its ID skips the filter** and was served while its group was
+  refused. The plugin must refuse model names that are server IDs, or IDs must never reach callers.
 
 **3. `async_pre_call_deployment_hook`** (optional) re-checks the cached decision for the deployment
 actually chosen. It also covers SDK-level calls that skip the proxy pre-call hook.
@@ -176,12 +194,19 @@ The routes are added by a `CustomLogger.async_setup_proxy()`:
 **Limits to accept or fix:**
 - **Not available:** token-based limits (tpm) and caching, because tensors carry no token usage.
 - **Text guardrails** only see the request if text tensors are turned into messages for logging.
-- **Not yet confirmed (spike first):**
-  - whether retries and fallbacks fire on upstream 5xx responses;
-  - whether `provider_config` survives the router.
+- **Upstream errors (tested on 1.112.2):** retries and fallback groups work, and `provider_config`
+  reaches the request. But a KServe error reaches the router as `httpx.HTTPStatusError`, which has
+  no `status_code`, so:
+  - 400 and 404 are retried just like 503;
+  - with `order` set, the request retries the same failing server (3 attempts with
+    `num_retries: 2`) before trying another one;
+  - the failing server is never put into cooldown, so every later request repeats those attempts.
+  Plugin C must turn upstream errors into LiteLLM errors with a status code, and an upstream
+  LiteLLM issue should ask for pass-through errors to carry one.
 - **Binary tensor extension:** postpone it. The `Inference-Header-Content-Length` header is dropped
   today, so start with JSON-only requests.
-- **Keys:** each key needs `metadata.allowed_passthrough_routes: ["/v2/"]`.
+- **Keys:** each key needs `allowed_routes: ["llm_api_routes", "/v2/*"]`; Plugin A sets this for
+  token callers.
 - **Group names:** do not name a model group `v2`, `models`, `infer` or `versions`.
 
 **C2 (OpenAI chat over KServe) is out of scope.** OpenAI-style backends are added as normal
@@ -207,11 +232,8 @@ LiteLLM models; no plugin is needed.
 
 ## Phases
 
-0. **Spikes, a few days each:**
-   - Can a key reach `async_setup_proxy` routes, and does the access shim work?
-   - Do retries and fallbacks fire on upstream 5xx through `allm_passthrough_route`?
-   - Does `provider_config` survive the router?
-   - Does returning `[]` from `async_filter_deployments` fall back cleanly?
+0. **Spikes:** done on 1.112.2; the results are recorded above and in
+   `tests/litellm-behaviours/README.md`, which also explains how to run them again.
 1. **Plugin A, OIDC identity**, including creating users and teams automatically.
    Plugins B and C depend on its claims.
 2. **Plugin B, the policy plugin**, on chat, embeddings and responses first, then the route
