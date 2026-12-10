@@ -111,6 +111,21 @@ class ProbePlugin(CustomLogger):
 
         return router
 
+    async def async_log_failure_event(self, kwargs, response_obj, start_time, end_time):  # noqa: ANN001, ANN201, D102 # LiteLLM's signature
+        error = kwargs.get("exception")
+        response = getattr(error, "response", None)
+        model_info = (kwargs.get("litellm_params") or {}).get("model_info") or {}
+        EVENTS.append(
+            {
+                "event": "attempt_failed",
+                "model": kwargs.get("model"),
+                "server_id": model_info.get("id"),
+                "error_type": type(error).__name__ if error is not None else None,
+                "status_code_attribute": getattr(error, "status_code", None),
+                "upstream_status": getattr(response, "status_code", None),
+            }
+        )
+
     async def async_filter_deployments(self, model, healthy_deployments, messages, request_kwargs=None, parent_otel_span=None):  # noqa: ANN001, ANN201, D102 # LiteLLM's signature
         kept = [] if model in DENIED else healthy_deployments
         EVENTS.append({"event": "filter", "model": model, "servers_in": len(healthy_deployments), "servers_out": len(kept)})

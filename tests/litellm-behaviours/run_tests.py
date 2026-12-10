@@ -35,16 +35,31 @@ def call(method: str, url: str, key: str | None = None, body: object = None, hea
 
 
 def upstream_log() -> list[dict[str, object]]:
-    return call("GET", f"{MOCK}/_log")[1]  # type: ignore[return-value]
+    return must(call("GET", f"{MOCK}/_log"), "reading the upstream log")  # type: ignore[return-value]
+
+
+def must(result: tuple[int, object], what: str) -> object:
+    status, body = result
+    if status != 200:
+        raise SystemExit(f"{what} failed with {status}: {body}")
+    return body
 
 
 def reset() -> None:
-    call("POST", f"{MOCK}/_reset")
-    call("POST", f"{LITELLM}/probe/log/reset", MASTER)
+    must(call("POST", f"{MOCK}/_reset"), "resetting the upstream log")
+    must(call("POST", f"{LITELLM}/probe/log/reset", MASTER), "resetting the plug-in log")
+
+
+def deny(*models: str) -> None:
+    must(call("POST", f"{LITELLM}/probe/deny", MASTER, {"models": list(models)}), f"setting the deny list to {models}")
 
 
 def plugin_log() -> list[dict[str, object]]:
-    return call("GET", f"{LITELLM}/probe/log", MASTER)[1]  # type: ignore[return-value]
+    return must(call("GET", f"{LITELLM}/probe/log", MASTER), "reading the plug-in log")  # type: ignore[return-value]
+
+
+def events(kind: str) -> list[dict[str, object]]:
+    return [{k: v for k, v in e.items() if k != "event"} for e in plugin_log() if e["event"] == kind]
 
 
 def infer(model: str, key: str = MASTER, headers: dict[str, str] | None = None) -> tuple[int, object]:
@@ -101,6 +116,7 @@ def q2() -> None:
         reset()
         first = infer(group)
         first_hosts = hosts(upstream_log())
+        first_failures = events("attempt_failed")
         reset()
         follow_up = [infer(group)[0] for _ in range(4)]
         later_hosts = hosts(upstream_log())
@@ -110,6 +126,7 @@ def q2() -> None:
                 "first_request_status": first[0],
                 "first_request_upstreams": first_hosts,
                 "first_request_error": first[1] if first[0] != 200 else None,
+                "first_request_failed_attempts": first_failures,
                 "next_4_statuses": follow_up,
                 "next_4_hits_on_failing_server": later_hosts.count(f"bad{status}"),
                 "next_4_hits_on_good_server": later_hosts.count("good"),
@@ -117,7 +134,7 @@ def q2() -> None:
         )
     reset()
     fallback = infer("kserve-all-503")
-    rows.append({"group": "kserve-all-503 (fallback: kserve-fallback)", "status": fallback[0], "upstreams": hosts(upstream_log()), "error": fallback[1] if fallback[0] != 200 else None})
+    rows.append({"group": "kserve-all-503 (fallback: kserve-fallback)", "status": fallback[0], "upstreams": hosts(upstream_log()), "failed_attempts": events("attempt_failed"), "error": fallback[1] if fallback[0] != 200 else None})
     RESULTS["q2"] = rows
 
 
@@ -136,26 +153,29 @@ def q3() -> None:
 
 def q4() -> None:
     out: dict[str, object] = {}
-    call("POST", f"{LITELLM}/probe/deny", MASTER, {"models": ["chat-a"]})
+    deny("chat-a")
     reset()
     status, body = chat("chat-a")
-    out["chat-a denied, fallback chat-b allowed"] = {"status": status, "served_model": body.get("model") if isinstance(body, dict) else body, "filter_calls": [e for e in plugin_log() if e["event"] == "filter"]}
-    call("POST", f"{LITELLM}/probe/deny", MASTER, {"models": ["chat-c", "chat-d"]})
+    out["chat-a denied, fallback chat-b allowed"] = {"status": status, "served_model": body.get("model") if isinstance(body, dict) else body, "filter_calls": events("filter")}
+    deny("chat-c", "chat-d")
     reset()
     status, body = chat("chat-c")
-    out["chat-c and fallback chat-d both denied"] = {"status": status, "error": str(body)[:300], "filter_calls": [e for e in plugin_log() if e["event"] == "filter"]}
-    call("POST", f"{LITELLM}/probe/deny", MASTER, {"models": ["chat-e"]})
+    out["chat-c and fallback chat-d both denied"] = {"status": status, "error": str(body)[:300], "filter_calls": events("filter")}
+    deny("chat-e")
     denied_statuses = [chat("chat-e")[0] for _ in range(3)]
+    reset()
     by_id = chat("chat-e-server-id")
-    call("POST", f"{LITELLM}/probe/deny", MASTER, {"models": []})
+    by_id_filter_calls = events("filter")
+    by_id_upstream_hits = len(upstream_log())
+    deny()
     after = chat("chat-e")
     out["chat-e denied 3 times, then allowed again"] = {"denied_statuses": denied_statuses, "status_right_after_allowing": after[0], "error_after": str(after[1])[:200] if after[0] != 200 else None}
-    out["chat-e denied, requested by its server ID"] = {"status": by_id[0], "note": "200 means naming the server by ID skips the policy filter"}
-    call("POST", f"{LITELLM}/probe/deny", MASTER, {"models": ["kserve-ok"]})
+    out["chat-e denied, requested by its server ID"] = {"status": by_id[0], "filter_calls": by_id_filter_calls, "upstream_hits": by_id_upstream_hits, "note": "200 with no filter call and an upstream hit means naming the server by ID skips the policy filter"}
+    deny("kserve-ok")
     reset()
     status, body = infer("kserve-ok")
-    out["KServe pass-through to a denied group"] = {"status": status, "error": body if status != 200 else None, "filter_calls": [e for e in plugin_log() if e["event"] == "filter"], "upstream_hits": len(upstream_log())}
-    call("POST", f"{LITELLM}/probe/deny", MASTER, {"models": []})
+    out["KServe pass-through to a denied group"] = {"status": status, "error": body if status != 200 else None, "filter_calls": events("filter"), "upstream_hits": len(upstream_log())}
+    deny()
     RESULTS["q4"] = out
 
 

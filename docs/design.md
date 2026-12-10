@@ -126,12 +126,15 @@ design). It uses only LiteLLM's public API, but it is a separate service with it
 **Tested on 1.112.2:**
 - The filter runs on every retry and on the fallback group. Returning `[]` moves the request on to
   the fallback group.
-- When every group is refused, the caller gets **429 "No deployments available… try again in 60
-  seconds"**, and a refused KServe call gets **400 "LLM Provider NOT provided"**. Both are
-  misleading, so the plugin turns them into a 403 for requests it refused.
+- When every group is refused, a chat caller gets **429 "No deployments available… try again in 60
+  seconds"**. For a refused KServe call, `allm_passthrough_route` raises a `BadRequestError` (400,
+  "LLM Provider NOT provided"), which the test plug-in answered as 502. Both are misleading, so the
+  plugin turns them into a 403 for requests it refused.
 - A refusal does not put the server into cooldown: the same model works as soon as policy allows it.
-- **A request that names a server by its ID skips the filter** and was served while its group was
-  refused. The plugin must refuse model names that are server IDs, or IDs must never reach callers.
+- **A request that names a server by its ID skips the filter**: it was served while its group was
+  refused, and the filter was never called. Keeping IDs secret is not enough, because anyone who
+  learns one bypasses policy, so the plugin must refuse any requested model name that is a server
+  ID.
 
 **3. `async_pre_call_deployment_hook`** (optional) re-checks the cached decision for the deployment
 actually chosen. It also covers SDK-level calls that skip the proxy pre-call hook.
@@ -195,8 +198,8 @@ The routes are added by a `CustomLogger.async_setup_proxy()`:
 - **Not available:** token-based limits (tpm) and caching, because tensors carry no token usage.
 - **Text guardrails** only see the request if text tensors are turned into messages for logging.
 - **Upstream errors (tested on 1.112.2):** retries and fallback groups work, and `provider_config`
-  reaches the request. But a KServe error reaches the router as `httpx.HTTPStatusError`, which has
-  no `status_code`, so:
+  reaches the request. But every failed KServe attempt reaches LiteLLM as `httpx.HTTPStatusError`
+  with no `status_code` (recorded for each attempt), so:
   - 400 and 404 are retried just like 503;
   - with `order` set, the request retries the same failing server (3 attempts with
     `num_retries: 2`) before trying another one;

@@ -64,6 +64,29 @@
         "good"
       ],
       "first_request_error": null,
+      "first_request_failed_attempts": [
+        {
+          "model": "m",
+          "server_id": "kserve-503-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-503-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-503-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        }
+      ],
       "next_4_statuses": [
         200,
         200,
@@ -83,6 +106,29 @@
         "good"
       ],
       "first_request_error": null,
+      "first_request_failed_attempts": [
+        {
+          "model": "m",
+          "server_id": "kserve-400-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 400
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-400-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 400
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-400-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 400
+        }
+      ],
       "next_4_statuses": [
         200,
         200,
@@ -102,6 +148,29 @@
         "good"
       ],
       "first_request_error": null,
+      "first_request_failed_attempts": [
+        {
+          "model": "m",
+          "server_id": "kserve-404-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 404
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-404-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 404
+        },
+        {
+          "model": "m",
+          "server_id": "kserve-404-bad",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 404
+        }
+      ],
       "next_4_statuses": [
         200,
         200,
@@ -119,6 +188,29 @@
         "bad503",
         "bad503",
         "good"
+      ],
+      "failed_attempts": [
+        {
+          "model": "m",
+          "server_id": "60202e1d0a775b96fb8c5858665f7e9a5f1268ff087630cfdb6d08af62e7ea39",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        },
+        {
+          "model": "m",
+          "server_id": "60202e1d0a775b96fb8c5858665f7e9a5f1268ff087630cfdb6d08af62e7ea39",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        },
+        {
+          "model": "m",
+          "server_id": "60202e1d0a775b96fb8c5858665f7e9a5f1268ff087630cfdb6d08af62e7ea39",
+          "error_type": "HTTPStatusError",
+          "status_code_attribute": null,
+          "upstream_status": 503
+        }
       ],
       "error": null
     }
@@ -143,25 +235,21 @@
       "served_model": "gpt-mock",
       "filter_calls": [
         {
-          "event": "filter",
           "model": "chat-a",
           "servers_in": 1,
           "servers_out": 0
         },
         {
-          "event": "filter",
           "model": "chat-a",
           "servers_in": 1,
           "servers_out": 0
         },
         {
-          "event": "filter",
           "model": "chat-a",
           "servers_in": 1,
           "servers_out": 0
         },
         {
-          "event": "filter",
           "model": "chat-b",
           "servers_in": 1,
           "servers_out": 1
@@ -173,37 +261,31 @@
       "error": "{'error': {'message': 'No deployments available for selected model, Try again in 60 seconds. Passed model=chat-c. pre-call-checks=False, cooldown_list=[]', 'type': 'rate_limit_error', 'param': None, 'code': '429'}}",
       "filter_calls": [
         {
-          "event": "filter",
           "model": "chat-c",
           "servers_in": 1,
           "servers_out": 0
         },
         {
-          "event": "filter",
           "model": "chat-c",
           "servers_in": 1,
           "servers_out": 0
         },
         {
-          "event": "filter",
           "model": "chat-c",
           "servers_in": 1,
           "servers_out": 0
         },
         {
-          "event": "filter",
           "model": "chat-d",
           "servers_in": 1,
           "servers_out": 0
         },
         {
-          "event": "filter",
           "model": "chat-d",
           "servers_in": 1,
           "servers_out": 0
         },
         {
-          "event": "filter",
           "model": "chat-d",
           "servers_in": 1,
           "servers_out": 0
@@ -221,7 +303,9 @@
     },
     "chat-e denied, requested by its server ID": {
       "status": 200,
-      "note": "200 means naming the server by ID skips the policy filter"
+      "filter_calls": [],
+      "upstream_hits": 1,
+      "note": "200 with no filter call and an upstream hit means naming the server by ID skips the policy filter"
     },
     "KServe pass-through to a denied group": {
       "status": 502,
@@ -233,7 +317,6 @@
       },
       "filter_calls": [
         {
-          "event": "filter",
           "model": "kserve-ok",
           "servers_in": 1,
           "servers_out": 0

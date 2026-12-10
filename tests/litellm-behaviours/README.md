@@ -11,7 +11,8 @@ the LiteLLM pin, because the router now lives in Rust and changes between releas
 
 Needs Docker. The script starts LiteLLM (pinned by digest in `run.sh`), Postgres and a fake
 upstream server on a Docker network with no internet access, runs `run_tests.py`, prints the
-results as JSON, and removes everything it created. Files are copied into the containers, so it
+results as JSON on standard output (progress goes to standard error), and removes everything it
+created. Each run uses its own container names, so runs do not interfere. Files are copied into the containers, so it
 also works where Docker cannot bind-mount local folders. To try another LiteLLM image, set
 `LITELLM_IMAGE` to its digest.
 
@@ -43,8 +44,11 @@ Image `ghcr.io/berriai/litellm@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d
 | Same, but no access to the model | **200** | 403 | 200 |
 | Same, but over budget | **200** | 400 | refused |
 
-LiteLLM does not check model access or budgets on plug-in routes; our re-run of those checks
-works. `allowed_passthrough_routes` applies only to `pass_through_endpoints` in the configuration.
+LiteLLM does not check model access or budgets on plug-in routes. The test plug-in's re-check
+refuses both: model access through LiteLLM's `can_key_call_model`, and the budget by comparing the
+key's spend with its budget itself. Which LiteLLM budget check the real KServe plug-in calls is
+still to be decided. `allowed_passthrough_routes` applies only to `pass_through_endpoints` in the
+configuration.
 
 **Q2. Do retries and fallbacks work for KServe pass-through calls?** Yes, but every upstream error
 is treated the same.
@@ -54,8 +58,9 @@ is treated the same.
 - The failing server was never put into cooldown (`allowed_fails: 1`): the next 4 requests sent it
   12 more attempts.
 - A group whose only server answers 503 fell back to its fallback group, which answered 200.
-- Cause: the error is `httpx.HTTPStatusError`, which has no `status_code`, so the router cannot
-  tell a 400 from a 503.
+- Cause, recorded for every failed attempt: the error is `httpx.HTTPStatusError` with no
+  `status_code` (the upstream status is only on its response), so the router cannot tell a 400
+  from a 503.
 
 **Q3. Does our `provider_config` reach the code that sends the request?** Yes. The fake server
 received the marker header only when the plug-in passed its own `provider_config`.
@@ -65,8 +70,9 @@ received the marker header only when the plug-in passed its own `provider_config
 - The filter ran on every retry and on the fallback group. Rejecting `chat-a` sent the request to
   its fallback `chat-b`, which answered 200.
 - Rejecting both groups gave **429 "No deployments available… try again in 60 seconds"**, not 403.
-- Rejecting a KServe group gave **400 "LLM Provider NOT provided"**, not 403, and nothing reached
-  the server.
+- Rejecting a KServe group made `allm_passthrough_route` raise a `BadRequestError` (400, "LLM
+  Provider NOT provided"), which the test plug-in answered as 502. Nothing reached the server.
 - Rejections did not put the server into cooldown: once allowed again, it answered 200 at once.
 - **Asking for a server by its ID (`chat-e-server-id`) was served while its group was rejected.**
-  The filter does not run for requests that name a server by ID.
+  The filter was not called for that request and the upstream server received it, so naming a
+  server by ID skips the policy filter.

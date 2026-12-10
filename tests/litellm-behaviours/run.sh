@@ -8,7 +8,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 LITELLM_IMAGE="${LITELLM_IMAGE:-ghcr.io/berriai/litellm@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f}" # v1.112.2
 POSTGRES_IMAGE="postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d" # 16.16-alpine
 PYTHON_IMAGE="python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e" # 3.13-alpine
-PREFIX="llmbt"
+PREFIX="llmbt-$$-${RANDOM}" # unique per run, so runs never remove each other's containers
 NET="${PREFIX}-net"
 # Test-only values for a throwaway stack with no internet access.
 MASTER_KEY="sk-behaviour-test-master"
@@ -32,7 +32,11 @@ docker create --name "${PREFIX}-mock" --network "$NET" \
 docker cp "$HERE/." "${PREFIX}-mock:/w" >/dev/null
 docker start "${PREFIX}-mock" >/dev/null
 
-until docker exec "${PREFIX}-pg" pg_isready -U litellm >/dev/null 2>&1; do sleep 1; done
+for attempt in $(seq 1 60); do
+  docker exec "${PREFIX}-pg" pg_isready -U litellm >/dev/null 2>&1 && break
+  if [ "$attempt" -eq 60 ]; then echo "Postgres did not become ready within 60 seconds" >&2; exit 1; fi
+  sleep 1
+done
 
 docker create --name "${PREFIX}-litellm" --network "$NET" --network-alias litellm \
   -e LITELLM_MASTER_KEY="$MASTER_KEY" \
@@ -43,13 +47,20 @@ docker create --name "${PREFIX}-litellm" --network "$NET" --network-alias litell
 docker cp "$HERE/plugins" "${PREFIX}-litellm:/app/plugins" >/dev/null
 docker start "${PREFIX}-litellm" >/dev/null
 
+ready=0
 for _ in $(seq 1 120); do
   if docker exec "${PREFIX}-mock" python -c \
     "import urllib.request; urllib.request.urlopen('http://litellm:4000/health/readiness', timeout=2)" >/dev/null 2>&1; then
+    ready=1
     break
   fi
   sleep 2
 done
+if [ "$ready" -ne 1 ]; then
+  echo "LiteLLM did not become ready within 4 minutes; its last log lines:" >&2
+  docker logs --tail 40 "${PREFIX}-litellm" >&2 || true
+  exit 1
+fi
 
-echo "LiteLLM image: $LITELLM_IMAGE"
+echo "LiteLLM image: $LITELLM_IMAGE" >&2
 docker exec "${PREFIX}-mock" python -u /w/run_tests.py
