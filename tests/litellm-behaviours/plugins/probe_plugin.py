@@ -83,7 +83,9 @@ class ProbePlugin(CustomLogger):
                 described = {
                     "error_type": type(error).__name__,
                     "status_code_attribute": getattr(error, "status_code", None),
-                    "upstream_status": getattr(response, "status_code", None),
+                    # The status on the exception's response: the server's for a pass-through
+                    # error, or the one LiteLLM gave its own error.
+                    "error_response_status": getattr(response, "status_code", None),
                     "message": str(error)[:300],
                 }
                 EVENTS.append({"event": "infer_error", "model": name, **described})

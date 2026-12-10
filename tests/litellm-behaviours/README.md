@@ -17,7 +17,8 @@ also works where Docker cannot bind-mount local folders. To try another LiteLLM 
 `LITELLM_IMAGE` to its digest.
 
 The tests record what LiteLLM does rather than asserting it, because the goal is to learn the
-behaviour. Compare the output with the results below after each upgrade.
+behaviour. Compare the output with the results below after each upgrade. `results/1.112.2.json` is
+one run's output with the image digest, version and date added by hand at the top.
 
 What is here:
 
