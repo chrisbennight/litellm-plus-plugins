@@ -26,6 +26,10 @@ uv sync --locked
 
 This creates `.venv/` with the package and the tools pinned in `uv.lock`.
 
+`uv.lock` names the public PyPI index. If you point uv at a package mirror with
+`UV_DEFAULT_INDEX`, unset it for this repository; otherwise `uv sync --locked` reports that the
+lockfile needs updating.
+
 ## Run the checks
 
 These are the same checks CI runs on every push and pull request:
