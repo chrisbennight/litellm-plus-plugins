@@ -8,9 +8,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+# No concurrency group: a group would cancel or drop earlier runs, and every push must get a
+# complete result.
 
 jobs:
   python:
