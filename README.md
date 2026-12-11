@@ -18,8 +18,9 @@ All three are ordinary LiteLLM plug-ins: no fork of LiteLLM is needed.
 
 ## Status
 
-Design stage; there is no code yet. [docs/design.md](docs/design.md) describes how each plug-in
-works, what LiteLLM provides already, the gaps each plug-in has to close, and the order of work.
+Design stage; the Python package exists but has no plug-ins yet. [docs/design.md](docs/design.md)
+describes how each plug-in works, what LiteLLM provides already, the gaps each plug-in has to
+close, and the order of work.
 
 ## Planned order of work
 
@@ -34,3 +35,10 @@ works, what LiteLLM provides already, the gaps each plug-in has to close, and th
 
 MCP, OpenAI-style requests to KServe (LiteLLM handles those as normal models), conditions
 attached to an "allow" decision, and a separate gateway in front of LiteLLM.
+
+## Contributing, security, and license
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) explains how to set up a development environment, run the
+  checks, and propose a change.
+- [SECURITY.md](SECURITY.md) explains how to report a vulnerability privately.
+- The code is available under the [MIT License](LICENSE).

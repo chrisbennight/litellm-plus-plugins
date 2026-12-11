@@ -1,0 +1,58 @@
+[project]
+name = "litellm-plus-plugins"
+version = "0.1.0.dev0"
+description = "LiteLLM proxy plug-ins for OAuth identity, external policy decisions, and KServe v2 inference"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# The plug-ins run inside the LiteLLM image, which uses Python 3.13.
+requires-python = ">=3.13"
+dependencies = []
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/litellm_plus_plugins"]
+
+[tool.ruff]
+line-length = 100
+# The behaviour experiments run inside pinned Docker images and are checked by their own run.sh
+# scripts. They keep their original style so their recorded results stay tied to unchanged code.
+extend-exclude = ["tests/litellm-behaviours", "tests/rust-fast-path"]
+
+[[tool.uv.index]]
+url = "https://nexus.cacahuate.org/repository/pypi-proxy/simple/"
+default = true
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # import order
+    "B",   # likely bugs
+    "UP",  # newer Python syntax
+    "S",   # security checks
+    "SIM", # simpler code
+    "RUF", # ruff's own rules
+]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest uses plain assert statements.
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests/unit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
